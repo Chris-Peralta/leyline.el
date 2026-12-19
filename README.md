@@ -56,6 +56,35 @@ leyline requires Emacs 30.1.
 (setopt incant-run-function #'leyline-run)
 ```
 
+## Use it with phony.el
+
+For [phony](https://github.com/ErikPrantare/phony.el), use it like this:
+
+```elisp
+;; undo an entire voice command
+(phony-defun my-scratch-that ("scratch that") :interactive t
+  (leyline-undo))
+
+;; Redo an entire voice command
+(phony-defun my-redo-that ("redo that") :interactive t
+  (leyline-redo))
+
+;; "switch to notes" switches to the buffer "notes" through the prompt,
+;; so completion picks the buffer as if you typed.
+(phony-defun my-switch ("switch to" (name phony--builtin-phrase)) :interactive t
+  (leyline-call-with-text #'switch-to-buffer name))
+
+;; "replace foo" asks what to replace foo with.  In "replace foo then
+;; save all", the save waits until you answer.
+(phony-defun my-replace ("replace" (from phony--builtin-phrase)) :interactive t
+  (leyline-call-with-text #'query-replace from))
+
+;; "run sort lines" opens M-x with sort-lines filled in, for you to
+;; confirm with RET or quit.
+(phony-defun my-run ("run" (name phony--builtin-phrase)) :interactive t
+  (leyline-prompt (intern (string-replace " " "-" name))))
+```
+
 Tome's README has Tome's lines.
 
 ## License
