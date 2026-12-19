@@ -1,0 +1,6 @@
+*.elc
+*-autoloads.el
+
+# Emacs autosave and lock files
+\#*#
+.#*
