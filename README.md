@@ -83,6 +83,32 @@ For [phony](https://github.com/ErikPrantare/phony.el), use it like this:
 ;; confirm with RET or quit.
 (phony-defun my-run ("run" (name phony--builtin-phrase)) :interactive t
   (leyline-prompt (intern (string-replace " " "-" name))))
+
+;; "asks for the new buffer name from the command loop, C-g can quit it
+;; it and a chained command waits for the answer.
+(phony-defun my-rename-buffer ("rename buffer") :interactive t
+  (leyline-call (lambda () (call-interactively #'rename-buffer))))
+
+;; presses C-x C-s as if you typed it.
+(phony-defun my-save-file ("save file") :interactive t
+  (apply #'leyline-next (listify-key-sequence (kbd "C-x C-s"))))
+
+;; deletes trailing whitespace in every on-screen buffer and can be undone in one voice command
+(phony-defun my-tidy-windows ("tidy windows") :interactive t
+  (let ((buffers (seq-uniq (mapcar #'window-buffer (window-list)))))
+    (leyline-undoable buffers
+      (lambda ()
+        (dolist (buffer buffers)
+          (with-current-buffer buffer (delete-trailing-whitespace)))))))
+
+;; With multiple-cursors, run the command once instead of once per cursor.
+(add-hook 'leyline-command-functions
+          (lambda (commands on)
+            (dolist (command commands)
+              (if on
+                  (add-to-list 'mc--default-cmds-to-run-once command)
+                (setq mc--default-cmds-to-run-once
+                      (delq command mc--default-cmds-to-run-once))))))
 ```
 
 Tome's README has Tome's lines.
